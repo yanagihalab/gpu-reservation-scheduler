@@ -1,0 +1,32 @@
+@startuml
+!include _theme.puml
+!pragma layout smetana
+top to bottom direction
+title UML-01  ユースケース図
+
+actor "共同利用者" as Member
+actor "管理者" as Admin
+actor "認証ブローカー" as Broker
+actor "計測収集サービス" as Collector
+
+rectangle "SUS-GPU利用スケジュール管理" {
+    usecase "コードでログイン" as SignIn
+    usecase "空き確認・予約管理" as Booking
+    usecase "稼働・実行者・終了見込みを確認" as Activity
+    usecase "所属タグを設定・ログを確認" as Manage
+    usecase "会員同期・コード発行" as Sync
+    usecase "計測を送信" as Sample
+    SignIn -[hidden]down- Booking
+    Booking -[hidden]down- Activity
+    SignIn -[hidden]right- Manage
+    Manage -[hidden]down- Sync
+    Sync -[hidden]down- Sample
+}
+
+Member -down- SignIn
+Member -down- Booking
+Member -down- Activity
+Admin -down- Manage
+Sync -down- Broker
+Sample -down- Collector
+@enduml

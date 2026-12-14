@@ -1,0 +1,33 @@
+@startuml
+!include _theme.puml
+title UML-03  予約登録と競合時の再選択
+hide footbox
+
+actor "共同利用者" as Member
+boundary "予約画面" as Web
+control "予約 API" as Api
+database "データストア" as Store
+
+Member -> Web : 空き枠をクリック／ドラッグ
+Web --> Member : 開始・終了・GPUを初期入力したフォーム
+loop 登録が成功するか、利用者が終了するまで
+  Member -> Web : 入力を確認して登録
+  Web -> Api : 予約内容を送信
+  Api -> Api : 認証・入力・同一オリジンを検証
+  Api -> Store : 共通GPUと時間の重複を条件付き書込みで判定
+  alt 重複なし
+    Store --> Api : 予約と操作ログを同一取引で確定
+    Api --> Web : 201 登録結果
+    Web --> Member : 一覧・カレンダーに反映
+  else 重複あり
+    Store --> Api : 書込みなし
+    Api --> Web : 409 競合。取得できた重複範囲
+    Web --> Member : フォームに案内。得られた候補を提示
+    Member -> Web : GPUまたは時刻を選び直す
+  end
+end
+note over Api,Store
+  予約区間は［開始, 終了）。
+  終了と次の開始が同じ時刻なら重複しない。
+end note
+@enduml

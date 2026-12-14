@@ -1,0 +1,62 @@
+@startuml
+!include _theme.puml
+!pragma layout smetana
+title UML-05  概念クラス図
+hide circle
+hide empty methods
+skinparam linetype polyline
+
+class "Linux会員" as Member {
+  UID
+  ユーザー名
+}
+class "認証情報" as Credential {
+  種別（コード／セッション）
+  トークンハッシュ
+  有効期限
+}
+class "所属タグ" as Tag {
+  タグ名
+}
+class "予約" as Booking {
+  予約ID・所有者識別子
+  目的・メモ
+  開始時刻・終了時刻
+  更新版
+}
+class "予約操作ログ" as Audit {
+  予約ID・操作時刻・操作種別
+  ユーザー名・当時のタグ
+}
+class "GPU" as Gpu {
+  番号 0〜7
+}
+class "最新計測" as Sample {
+  計測時刻・受信時刻
+}
+class "GPU指標" as Metric {
+  使用率・VRAM・温度
+}
+class "実行プロセス" as Process {
+  PID・ユーザー名（不明可）
+  終了見込み（不明可）
+}
+class "GPU利用観測" as Usage {
+  ユーザー名・GPU番号
+  初回・最終観測、継続状態
+}
+
+Member "1" -- "0..*" Credential
+Member "1" -- "0..1" Tag
+Booking "0..*" -- "1..8" Gpu : 対象
+Audit ..> Booking : 予約ID参照\n取消後も保存
+Sample "1" *-- "8" Metric
+Sample "1" *-- "0..128" Process
+Metric "0..*" -- "1" Gpu
+Process "0..*" -- "1..8" Gpu
+Usage ..> Process : ユーザー名とGPUごとに集約
+Usage "0..*" -- "1" Gpu
+Booking .up.> Member : 会員の所有者識別子
+Tag -[hidden]down- Audit
+Booking -[hidden]down- Sample
+@enduml

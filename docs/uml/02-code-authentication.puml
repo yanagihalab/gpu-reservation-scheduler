@@ -1,0 +1,35 @@
+@startuml
+!include _theme.puml
+title UML-02  共同利用者のコード認証
+hide footbox
+
+actor "共同利用者" as Member
+boundary "ブラウザー" as Web
+participant "認証ブローカー" as Broker
+control "認証 API" as Api
+database "データストア" as Store
+
+Broker -> Api : Linux会員台帳を同期
+Api -> Store : 台帳を更新し脱退者の資格を削除
+
+Member -> Broker : SSH接続後、発行コマンドを実行
+Broker -> Api : ログインコードを要求
+Api -> Store : 台帳の一致・鮮度を確認し\n5分有効のコードをハッシュで保存
+alt 発行条件を満たす
+  Api --> Broker : コード
+  Broker --> Member : コードを表示
+
+  Member -> Web : コードを入力
+  Web -> Api : 同一オリジンで交換
+  Api -> Store : 未使用・期限・現会員を確認し\nコード消費とセッション発行を一括処理
+  alt 有効なコード
+    Api --> Web : セッションCookie（最長8時間）
+    Web -> Api : 保護された画面・APIへアクセス
+    Api -> Store : 要求ごとに資格・現会員・台帳の鮮度を確認
+  else 期限切れ・再使用・会員資格なし
+    Api --> Web : 交換失敗。再発行を案内
+  end
+else 未登録または台帳が古い
+  Api --> Broker : 発行を拒否
+end
+@enduml

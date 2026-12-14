@@ -1,0 +1,53 @@
+skinparam defaultFontName "Hiragino Sans"
+skinparam defaultFontSize 15
+skinparam dpi 220
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #354B63
+skinparam DefaultFontColor #183047
+skinparam DefaultTextAlignment left
+skinparam TitleFontSize 19
+skinparam TitleFontColor #183047
+skinparam RoundCorner 8
+skinparam nodesep 24
+skinparam ranksep 32
+skinparam linetype ortho
+skinparam NoteBackgroundColor #F5F7FA
+skinparam NoteBorderColor #8093A6
+skinparam actor {
+  BorderColor #354B63
+  BackgroundColor #F5F7FA
+}
+skinparam usecase {
+  BorderColor #354B63
+  BackgroundColor #F1F5F9
+}
+skinparam rectangle {
+  BorderColor #8093A6
+  BackgroundColor #FFFFFF
+}
+skinparam participant {
+  BorderColor #354B63
+  BackgroundColor #F1F5F9
+}
+skinparam database {
+  BorderColor #354B63
+  BackgroundColor #F1F5F9
+}
+skinparam sequence {
+  LifeLineBorderColor #8093A6
+  GroupBorderColor #8093A6
+  GroupBackgroundColor #F5F7FA
+}
+skinparam class {
+  BorderColor #354B63
+  BackgroundColor #F1F5F9
+}
+skinparam state {
+  BorderColor #354B63
+  BackgroundColor #F1F5F9
+}
+skinparam node {
+  BorderColor #354B63
+  BackgroundColor #F5F7FA
+}

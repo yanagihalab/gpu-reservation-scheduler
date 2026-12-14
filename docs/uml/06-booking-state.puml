@@ -1,0 +1,33 @@
+@startuml
+!include _theme.puml
+!pragma layout smetana
+title UML-06  予約の状態機械図
+skinparam linetype polyline
+
+state "予約済み" as Future
+state "予約時間中" as Active
+state "終了" as Finished
+state Entry <<choice>>
+state "予約レコード削除" as Removed
+
+[*] --> Entry : 登録成功
+Entry --> Future : [現在＜開始]
+Entry --> Active : [開始≦現在＜終了]
+Future --> Active : 開始時刻に到達
+Active --> Finished : 終了時刻に到達
+Future --> Removed : 所有者が取消／取消ログ
+Active --> Finished : 所有者が解放［開始分の後］\n／終了を現在分に短縮、解放ログ
+Active --> Removed : 所有者が解放［開始分内］\n／解放ログ
+
+note right of Active
+  利用開始後の変更では開始時刻とGPUを保持。
+  予約の解放はジョブの停止を伴わない。
+end note
+note right of Finished
+  変更・取消は不可。
+  時刻による満了では操作ログを生成しない。
+end note
+note bottom of Removed
+  予約操作ログは残る。
+end note
+@enduml

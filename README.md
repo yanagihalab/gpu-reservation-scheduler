@@ -11,6 +11,8 @@ NVIDIA H100 8基を共同利用するための、PCブラウザー向けの予�
 - [利用ガイド](docs/user-guide.md) に、ログインからGPU予約・稼働状況の確認までを画面付きでまとめています。
 - [要求仕様書](docs/requirements.md) に要求ID、受入条件、検証手順をまとめています。
 - [機能・運用仕様書](docs/system-specification.md) にシステム構成、画面、データ、運用時の確認項目をまとめています。
+- [要求仕様書とUML図（Word）](docs/requirements-and-uml.docx) に、利用者要求、受入条件、検証結果、UML図7点をまとめています。
+- [UML図一覧](docs/uml/README.md) から、図ごとのSVGと編集用のPlantUMLソースを参照できます。
 
 ## ローカルで動かす
 
@@ -116,7 +118,7 @@ report_progress(completed_steps, total_steps)
 | `server/` | Node.jsの入口、HTTP処理、SQLite接続 |
 | `worker/`・`scripts/` | Workerのエントリーポイントと開発時の起動設定 |
 | `test/` | カレンダーとサーバーの自動テスト |
-| `docs/` | 要求仕様書と機能・運用仕様書 |
+| `docs/` | 利用ガイド、要求仕様書、機能・運用仕様書、UML図 |
 
 実装を変更したら `npm test` を実行します。たとえば、JSTの日付処理、空き時間と重複の計算、クリック・ドラッグの予約時刻は [予約カレンダーの計算モジュール](public/reservation-calendar.js) にあり、画面を起動せずに単体テストできます。
 

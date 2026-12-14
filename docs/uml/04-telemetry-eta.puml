@@ -1,0 +1,32 @@
+@startuml
+!include _theme.puml
+title UML-04  計測・履歴・終了見込み
+hide footbox
+
+participant "GPU\nジョブ" as Job
+participant "計測\n収集サービス" as Collector
+control "計測 API" as Api
+database "データ\nストア" as Store
+boundary "ブラウザー" as Web
+
+opt 進捗通知に対応
+  Job -> Collector : 完了数と総数
+end
+Collector -> Collector : 8基の指標とプロセスを収集\n進捗があれば終了を推定
+Collector -> Api : 指標・実行者・PID・\n終了見込みを送信
+Api -> Api : 収集元と形式を検証
+Api -> Store : 新しい計測を保存\n観測履歴も更新（可能時）
+
+loop 画面表示中 5秒ごと
+  Web -> Api : 認証済み計測取得
+  Api -> Store : 最新計測を参照
+  Store --> Api : 計測・受信時刻と値
+  alt 新鮮な計測
+    Api --> Web : 指標・プロセス・\n終了見込み
+    Web -> Web : 予約空きとは別に稼働を表示\n終了見込み不明は進捗なしと案内
+  else 未計測または古い
+    Api --> Web : 更新状態
+    Web -> Web : 稼働数・プロセスは不明
+  end
+end
+@enduml

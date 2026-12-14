@@ -1,0 +1,34 @@
+@startuml
+!include _theme.puml
+!pragma layout smetana
+title UML-07  VPN内の参照配置（構成案）
+
+node "共同利用者PC" as Pc <<device>> {
+  artifact "ブラウザー" as Browser
+  artifact "SSHクライアント" as Ssh
+}
+node "学内ネットワーク／VPN" as Campus {
+  node "HTTPS入口" as Gateway <<node>>
+  node "GPUサーバー" as GpuHost <<device>> {
+    artifact "コード発行\n会員同期" as Broker
+    artifact "GPU計測収集" as Collector
+    artifact "GPUジョブ" as Job
+  }
+  node "予約アプリ環境" as Runtime <<executionEnvironment>> {
+    artifact "Web UI・API" as Api
+    database "予約・会員\n計測・履歴" as Store
+  }
+}
+
+Browser --> Gateway : VPN内HTTPS
+Gateway --> Api : 承認済み経路
+Ssh --> GpuHost : SSH／認証コード・\nジョブ操作
+Broker --> Api : 台帳・コード
+Collector --> Api : 計測
+Job --> Collector : 進捗
+Api --> Store : 読み書き
+note bottom of Gateway
+  入口・DNS・証明書・
+  到達制御は運用時に確認。
+end note
+@enduml
