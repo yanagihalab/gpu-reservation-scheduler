@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d11">
+  <title>管理者画面 | H100 予約管理</title>
+  <link rel="icon" href="/media/gpu-mark.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/theme.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <a class="admin-skip-link" href="#admin-main">メインコンテンツへ</a>
+  <header class="site-header admin-header">
+    <div class="site-wrap header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/media/gpu-mark.svg" width="36" height="36" alt="">
+        <span class="brand-name"><strong>H100</strong><span>予約管理</span></span>
+      </a>
+      <div class="admin-header-actions">
+        <a class="button button-quiet" href="/">予約画面へ</a>
+        <details class="theme-picker" hidden>
+          <summary aria-label="表示テーマを切り替え" title="表示テーマ">
+            <span class="theme-glyph" aria-hidden="true"></span>
+          </summary>
+          <div class="theme-options" role="group" aria-label="表示テーマ">
+            <button type="button" data-theme-choice="system" aria-pressed="true">端末の設定に合わせる</button>
+            <button type="button" data-theme-choice="light" aria-pressed="false">ライトモード</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">ダークモード</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-wrap admin-main" id="admin-main" tabindex="-1">
+    <div class="admin-heading">
+      <p class="resource"><strong>GPUサーバー</strong></p>
+      <h1>管理者画面</h1>
+    </div>
+    <section class="panel admin-access" id="admin-access" aria-labelledby="admin-access-title" tabindex="-1" hidden>
+      <h2 id="admin-access-title">管理者ログインが必要です</h2>
+      <p id="admin-access-message"></p>
+      <a class="button button-primary" href="/admin/sign-in?return_to=/admin" target="_top">管理者ログイン</a>
+    </section>
+
+    <div id="admin-content">
+      <nav class="admin-nav" aria-label="管理者メニュー">
+        <a href="#members">利用者タグ</a>
+        <a href="#usage">GPU利用ログ</a>
+        <a href="#reservations">予約の操作履歴</a>
+      </nav>
+      <noscript><p class="form-error">管理者画面を利用するには JavaScript を有効にしてください。</p></noscript>
+
+      <section class="panel admin-panel" id="members" aria-labelledby="members-title">
+        <div class="admin-panel-heading">
+          <div>
+            <h2 id="members-title">利用者タグ</h2>
+            <p>現在の GPUサーバー 利用者を表示します。所属などのタグを60文字以内で入力できます。空欄で保存するとタグを解除します。</p>
+          </div>
+          <div class="admin-controls">
+            <label for="members-search" class="sr-only">利用者名またはタグを検索</label>
+            <input class="admin-search" id="members-search" type="search" placeholder="利用者名・タグで検索" disabled>
+            <button class="button button-quiet" id="members-refresh" type="button" disabled>再読み込み</button>
+          </div>
+        </div>
+        <p class="admin-message" id="members-message" role="status">利用者を読み込み中…</p>
+        <div class="admin-table-wrap" id="members-table" hidden>
+          <table class="admin-table admin-members-table">
+            <caption class="sr-only">GPUサーバー の利用者とタグ</caption>
+            <thead><tr><th scope="col">Linuxユーザー</th><th scope="col">タグ</th></tr></thead>
+            <tbody id="members-rows"></tbody>
+          </table>
+        </div>
+        <div class="admin-pagination" id="members-pagination" hidden>
+          <p class="admin-result-count" id="members-count" aria-live="polite"></p>
+          <div class="admin-page-buttons">
+            <button class="button button-quiet" id="members-previous" type="button" disabled>前のページ</button>
+            <button class="button button-quiet" id="members-next" type="button" disabled>次のページ</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel admin-panel" id="usage" aria-labelledby="usage-title">
+        <div class="admin-panel-heading">
+          <div>
+            <h2 id="usage-title">GPU利用ログ</h2>
+            <p>GPUプロセスの最初・最後の観測時刻を表示します。状態は取得時点の観測を示します。ログは記録開始以降の分です。</p>
+          </div>
+          <div class="admin-controls">
+            <div class="select-wrap">
+              <label for="usage-days" class="sr-only">GPU利用ログの表示期間</label>
+              <select id="usage-days">
+                <option value="7">過去7日</option>
+                <option value="30">過去30日</option>
+                <option value="90">過去90日</option>
+                <option value="all">すべて</option>
+              </select>
+            </div>
+            <button class="button button-quiet" id="usage-refresh" type="button">再読み込み</button>
+          </div>
+        </div>
+        <div class="admin-table-wrap" id="usage-table" role="region" aria-labelledby="usage-title" tabindex="0" hidden>
+          <table class="admin-table admin-log-table">
+            <caption class="sr-only">GPUプロセスを観測した履歴。時刻は日本標準時。</caption>
+            <thead>
+              <tr>
+                <th scope="col">Linuxユーザー</th>
+                <th scope="col">現在のタグ</th>
+                <th scope="col">GPU</th>
+                <th scope="col">最初の観測（JST）</th>
+                <th scope="col">最後の観測（JST）</th>
+                <th scope="col">状態</th>
+              </tr>
+            </thead>
+            <tbody id="usage-rows"></tbody>
+          </table>
+        </div>
+        <p class="admin-message" id="usage-message" role="status">GPU利用ログを読み込み中…</p>
+        <div class="admin-pagination" id="usage-pagination" hidden>
+          <p class="admin-result-count" id="usage-count" aria-live="polite"></p>
+          <button class="button button-quiet" id="usage-more" type="button">続きのログを表示</button>
+        </div>
+      </section>
+
+      <section class="panel admin-panel" id="reservations" aria-labelledby="reservations-title">
+        <div class="admin-panel-heading">
+          <div>
+            <h2 id="reservations-title">予約の操作履歴</h2>
+            <p>記録開始以降の予約の作成・変更・取り消し・早期終了を表示します。</p>
+          </div>
+          <div class="admin-controls">
+            <div class="select-wrap">
+              <label for="reservations-days" class="sr-only">予約の操作履歴の表示期間</label>
+              <select id="reservations-days">
+                <option value="7">過去7日</option>
+                <option value="30">過去30日</option>
+                <option value="90">過去90日</option>
+                <option value="all">すべて</option>
+              </select>
+            </div>
+            <button class="button button-quiet" id="reservations-refresh" type="button">再読み込み</button>
+          </div>
+        </div>
+        <div class="admin-table-wrap" id="reservations-table" role="region" aria-labelledby="reservations-title" tabindex="0" hidden>
+          <table class="admin-table admin-log-table admin-reservation-table">
+            <caption class="sr-only">予約操作と操作時点の予約内容。時刻は日本標準時。</caption>
+            <thead>
+              <tr>
+                <th scope="col">操作時刻（JST）</th>
+                <th scope="col">Linuxユーザー</th>
+                <th scope="col">操作時のタグ</th>
+                <th scope="col">操作</th>
+                <th scope="col">予約名</th>
+                <th scope="col">予約時間（JST）</th>
+                <th scope="col">GPU</th>
+              </tr>
+            </thead>
+            <tbody id="reservations-rows"></tbody>
+          </table>
+        </div>
+        <p class="admin-message" id="reservations-message" role="status">予約の操作履歴を読み込み中…</p>
+        <div class="admin-pagination" id="reservations-pagination" hidden>
+          <p class="admin-result-count" id="reservations-count" aria-live="polite"></p>
+          <button class="button button-quiet" id="reservations-more" type="button">続きの履歴を表示</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

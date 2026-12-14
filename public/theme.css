@@ -1,0 +1,75 @@
+.dashboard-page .header-inner, .access-header .header-inner {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.access-header .theme-picker { justify-self: end; }
+.theme-picker { position: relative; flex: 0 0 auto; }
+.theme-picker > summary {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.theme-picker > summary::-webkit-details-marker { display: none; }
+.theme-picker > summary:hover, .theme-picker[open] > summary {
+  background: var(--tint);
+  color: var(--ink);
+}
+.theme-glyph {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  transform: rotate(-28deg);
+}
+.theme-options {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  display: grid;
+  gap: 2px;
+  min-width: max-content;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 6px 20px #0002;
+}
+.theme-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .875rem;
+  text-align: start;
+}
+.theme-options button:hover { background: var(--tint); }
+.theme-options button:focus-visible { outline-offset: -2px; }
+.theme-options button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
+.theme-options button::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid transparent;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.theme-options button[aria-pressed="true"]::after { border-color: currentColor; }
+
+@media (max-width: 540px) {
+  .theme-picker > summary { width: 36px; height: 36px; }
+}
+@media (max-width: 350px) {
+  .dashboard-page .brand-name > span { display: none; }
+}

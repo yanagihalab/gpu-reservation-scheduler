@@ -1,0 +1,15 @@
+[Unit]
+Description=Report the H100 GPU utilization to the reservation page
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/gpu-reservations
+EnvironmentFile=%h/.config/gpu-reservations/telemetry.env
+ExecStart=/usr/bin/python3 %h/.local/share/gpu-reservations/gpu-telemetry.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

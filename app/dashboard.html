@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d11">
+  <meta name="description" content="H100 GPU 8基の稼働状況を確認し、共同利用の予約を管理します。">
+  <title>GPU利用スケジュール | H100 予約管理</title>
+  <link rel="icon" href="/media/gpu-mark.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/theme.css">
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/telemetry.js"></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#dashboard">メインコンテンツへ</a>
+  <header class="site-header">
+    <div class="site-wrap header-inner">
+      <a class="brand" href="#dashboard">
+        <img class="brand-mark" src="/media/gpu-mark.svg" width="36" height="36" alt="">
+        <span class="brand-name"><strong>H100</strong><span>予約管理</span></span>
+      </a>
+      <div class="dashboard-session">
+        <div class="account">
+          <span class="avatar" aria-hidden="true"></span>
+          <span id="user-label" class="account-name" title="">接続確認中</span>
+        </div>
+        <a class="button button-quiet" id="admin-panel-link" href="/admin" hidden>管理者画面</a>
+        <button class="button button-quiet" type="button" id="member-logout" hidden>ログアウト</button>
+        <a class="button button-quiet" id="owner-logout" href="/admin/sign-out?return_to=/" target="_top" hidden>ログアウト</a>
+        <details class="theme-picker" hidden>
+          <summary aria-label="表示テーマを切り替え" title="表示テーマ">
+            <span class="theme-glyph" aria-hidden="true"></span>
+          </summary>
+          <div class="theme-options" role="group" aria-label="表示テーマ">
+            <button type="button" data-theme-choice="system" aria-pressed="true">端末の設定に合わせる</button>
+            <button type="button" data-theme-choice="light" aria-pressed="false">ライトモード</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">ダークモード</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <div class="site-wrap workspace">
+    <nav class="workspace-sidebar" aria-label="GPU予約メニュー">
+      <div class="workspace-server">
+        <span class="server-glyph" aria-hidden="true"></span>
+        <strong>GPUサーバー</strong>
+      </div>
+      <ul class="workspace-links">
+        <li><a href="#dashboard">概要</a></li>
+        <li><a href="#schedule-panel">予約カレンダー</a></li>
+        <li><a href="#telemetry-panel">GPU稼働状況</a></li>
+        <li><a href="#reservations-panel">予約一覧</a></li>
+      </ul>
+    </nav>
+
+    <main class="dashboard" id="dashboard" tabindex="-1">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div class="hero-content">
+          <p class="resource"><span>NVIDIA H100 × 8</span></p>
+          <h1 id="page-title">GPU利用スケジュール</h1>
+          <dl class="department-tag">
+            <dt>部局・研究室タグ</dt>
+            <dd id="user-department-tag">確認中</dd>
+          </dl>
+          <button class="button button-primary" id="new-booking" type="button">
+            <span class="icon icon-plus" aria-hidden="true"></span>新規予約
+          </button>
+        </div>
+        <img class="hero-visual" src="/media/server-racks.svg" width="800" height="400" alt="">
+      </section>
+
+      <section class="overview" id="overview" aria-label="GPU利用の概要">
+        <div class="overview-item overview-main">
+          <h2>予約上の空きGPU</h2>
+          <p class="metric"><strong id="free-gpus">—</strong><span class="metric-total">/ 8 基</span></p>
+          <div class="meter-wrap">
+            <progress id="availability-meter" value="0" max="8" aria-label="予約上の空きGPU数" aria-describedby="availability-caption"></progress>
+          </div>
+          <p class="metric-detail" id="availability-caption">現在の予約枠から集計</p>
+        </div>
+        <div class="overview-item">
+          <h2>稼働中のGPU（実測）</h2>
+          <p class="metric"><strong id="live-active-gpus">—</strong><span id="live-active-unit" hidden></span></p>
+          <p class="metric-detail overview-activity-detail">
+            <span id="live-active-detail">計測待ち</span>
+            <a href="#telemetry-panel" aria-label="GPU稼働状況の詳細">詳細</a>
+          </p>
+        </div>
+        <div class="overview-item">
+          <h2>表示週の予約</h2>
+          <p class="metric"><strong id="weekly-count">—</strong><span>件</span></p>
+        </div>
+      </section>
+
+      <section class="panel schedule-panel" id="schedule-panel" aria-labelledby="schedule-title">
+        <div class="panel-heading schedule-heading">
+          <div class="section-name">
+            <h2 id="schedule-title">予約カレンダー</h2>
+            <span class="timezone">JST <span>(UTC+9)</span></span>
+          </div>
+          <div class="legend" aria-label="予約状態の凡例">
+            <span><i class="legend-free" aria-hidden="true"></i>空き</span>
+            <span><i class="legend-booked" aria-hidden="true"></i>予約済み</span>
+            <span><i class="legend-own" aria-hidden="true"></i>自分の予約</span>
+          </div>
+        </div>
+        <div class="calendar-toolbar">
+          <div class="date-navigation">
+            <div class="date-buttons" aria-label="表示期間の切り替え">
+              <button class="button button-icon" id="previous-button" type="button" aria-label="前の期間">
+                <span class="icon icon-chevron icon-previous" aria-hidden="true"></span>
+              </button>
+              <button class="button button-icon" id="next-button" type="button" aria-label="次の期間">
+                <span class="icon icon-chevron icon-next" aria-hidden="true"></span>
+              </button>
+            </div>
+            <span id="week-label" class="week-label" aria-live="polite">日付を読み込み中</span>
+            <button class="button button-quiet" id="today-button" type="button">今日</button>
+          </div>
+          <div class="view-switch" role="group" aria-label="カレンダーの表示単位">
+            <button type="button" data-view="week" aria-pressed="true">週</button>
+            <button type="button" data-view="day" aria-pressed="false">日</button>
+          </div>
+        </div>
+        <div id="day-strip" class="day-strip"></div>
+        <p id="calendar-guide" class="calendar-guide">空き時間をクリック・タップすると予約フォームが開きます。マウスやペンで横にドラッグすると開始・終了時刻を指定できます。</p>
+        <div id="schedule-grid" class="schedule-grid" role="region" aria-label="GPU別の予約カレンダー" aria-describedby="calendar-guide" tabindex="0">
+          <p class="calendar-placeholder">スケジュールを読み込み中…</p>
+        </div>
+        <div class="calendar-footer">
+          <span id="refresh-status" role="status">接続確認中</span>
+        </div>
+      </section>
+
+      <section class="panel telemetry-panel" id="telemetry-panel" data-state="pending" aria-labelledby="telemetry-title">
+        <div class="panel-heading telemetry-heading">
+          <div class="section-name"><h2 id="telemetry-title">GPU稼働状況</h2></div>
+          <div class="telemetry-observation">
+            <span id="telemetry-status" class="telemetry-status" role="status">接続確認中</span>
+            <span id="telemetry-sample" class="telemetry-sample" hidden>最終計測 <time id="telemetry-time"></time> JST</span>
+          </div>
+        </div>
+        <div class="telemetry-grid" id="telemetry-grid"></div>
+        <template id="telemetry-card-template">
+          <article class="telemetry-card">
+            <div class="telemetry-card-heading">
+              <h3></h3>
+              <span class="telemetry-temperature"><span class="sr-only">温度 </span><span data-reading="temperature">—</span></span>
+            </div>
+            <p class="telemetry-utilization"><span>使用率</span><strong data-reading="utilization">—</strong></p>
+            <div class="telemetry-bar" aria-hidden="true"><span></span></div>
+            <p class="telemetry-memory"><span>VRAM</span><span data-reading="memory">—</span></p>
+          </article>
+        </template>
+        <div class="telemetry-processes">
+          <h3 id="telemetry-process-title">実行中のGPUプロセス</h3>
+          <p id="telemetry-process-status" class="telemetry-process-status" role="status">プロセス情報を確認中</p>
+          <div id="telemetry-process-table" class="telemetry-process-table" role="region" aria-labelledby="telemetry-process-title" tabindex="0" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">GPU</th>
+                  <th scope="col">Linuxユーザー</th>
+                  <th scope="col">PID</th>
+                  <th scope="col">終了見込み（JST）</th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-process-rows"></tbody>
+            </table>
+          </div>
+          <p class="telemetry-progress-help">
+            終了見込みの表示には、ジョブからの進捗送信が必要です。
+            <a href="/gpu-progress.py" download="gpu_progress.py">進捗送信用スクリプト</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="panel reservations-panel" id="reservations-panel" aria-labelledby="reservations-title">
+        <div class="panel-heading reservation-heading">
+          <div class="section-name"><h2 id="reservations-title">予約一覧</h2></div>
+          <div class="select-wrap">
+            <label for="filter" class="sr-only">表示する予約</label>
+            <select id="filter">
+              <option value="all">すべての予約</option>
+              <option value="mine">自分の予約</option>
+            </select>
+          </div>
+        </div>
+        <div id="reservation-list" class="reservation-list">
+          <p class="reservation-empty">予約を読み込み中…</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="workspace-contents" aria-label="このページの内容">
+      <p class="contents-label">このページ</p>
+      <ul class="contents-links">
+        <li><a href="#overview">予約状況の概要</a></li>
+        <li><a href="#schedule-title">予約カレンダー</a></li>
+        <li><a href="#telemetry-title">GPU稼働状況</a></li>
+        <li><a href="#telemetry-process-title">実行中のGPUプロセス</a></li>
+        <li><a href="#reservations-title">予約一覧</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <dialog id="booking-dialog" aria-labelledby="booking-title">
+    <form id="booking-form">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="booking-title">新規予約</h2>
+          <p id="booking-hint">日時と利用するGPUを選んでください。</p>
+        </div>
+        <button class="button button-icon dialog-close" id="booking-close" type="button" aria-label="閉じる">
+          <span class="icon icon-close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span>予約名 <span class="field-required">必須</span></span>
+          <input name="title" type="text" maxlength="80" placeholder="例：モデルの追加学習" required>
+        </label>
+        <div class="date-fields">
+          <label class="field">
+            <span>開始日時 <small>JST</small></span>
+            <input name="start" type="datetime-local" required>
+          </label>
+          <label class="field">
+            <span>終了日時 <small>JST</small></span>
+            <input name="end" type="datetime-local" required>
+          </label>
+        </div>
+        <fieldset class="gpu-field">
+          <legend>利用するGPU <span class="field-required">必須</span></legend>
+          <div class="gpu-choices">
+            <label><input type="checkbox" name="gpus" value="0"><span>GPU 0</span></label>
+            <label><input type="checkbox" name="gpus" value="1"><span>GPU 1</span></label>
+            <label><input type="checkbox" name="gpus" value="2"><span>GPU 2</span></label>
+            <label><input type="checkbox" name="gpus" value="3"><span>GPU 3</span></label>
+            <label><input type="checkbox" name="gpus" value="4"><span>GPU 4</span></label>
+            <label><input type="checkbox" name="gpus" value="5"><span>GPU 5</span></label>
+            <label><input type="checkbox" name="gpus" value="6"><span>GPU 6</span></label>
+            <label><input type="checkbox" name="gpus" value="7"><span>GPU 7</span></label>
+          </div>
+        </fieldset>
+        <section class="form-error booking-conflicts" id="booking-conflicts" aria-labelledby="booking-conflict-title" hidden>
+          <h3 id="booking-conflict-title">重複する予約があります</h3>
+          <ul id="booking-conflict-list" aria-live="polite"></ul>
+          <p id="booking-conflict-hint">日時またはGPUを変更してください。</p>
+          <div class="booking-alternatives" id="booking-alternatives"></div>
+        </section>
+        <label class="field">
+          <span>メモ <small>任意</small></span>
+          <textarea name="memo" maxlength="300" rows="2" placeholder="ジョブ名や連絡事項など"></textarea>
+        </label>
+        <p id="booking-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="booking-remove" class="button button-danger-quiet" type="button" hidden>予約を取り消す</button>
+        <div class="dialog-actions-end">
+          <button id="booking-dismiss" class="button button-secondary" type="button">閉じる</button>
+          <button id="booking-submit" class="button button-primary" type="submit">予約を登録</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cancel-dialog" class="cancel-dialog" aria-labelledby="cancel-title">
+    <div class="dialog-heading">
+      <div>
+        <h2 id="cancel-title">予約を取り消しますか？</h2>
+        <p id="cancel-message">取り消すと、この予約で確保していたGPUが空き枠に戻ります。</p>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <div class="dialog-actions-end">
+        <button id="cancel-dismiss" class="button button-secondary" type="button">戻る</button>
+        <button id="cancel-confirm" class="button button-danger" type="button">予約を取り消す</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

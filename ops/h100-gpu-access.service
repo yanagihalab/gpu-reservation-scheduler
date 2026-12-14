@@ -1,0 +1,15 @@
+[Unit]
+Description=Verify GPU host accounts for the reservation page
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/gpu-reservations
+EnvironmentFile=%h/.config/gpu-reservations/broker.env
+ExecStart=/usr/bin/python3 %h/.local/share/gpu-reservations/gpu-access-broker.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d11">
+  <title>ログイン | H100 予約管理</title>
+  <link rel="icon" href="/media/gpu-mark.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/access.css">
+  <link rel="stylesheet" href="/theme.css">
+  <script type="module" src="/access.js"></script>
+</head>
+<body>
+  <header class="site-header access-header">
+    <div class="site-wrap header-inner">
+      <div class="brand">
+        <img class="brand-mark" src="/media/gpu-mark.svg" width="36" height="36" alt="">
+        <span class="brand-name"><strong>H100</strong><span>予約管理</span></span>
+      </div>
+      <details class="theme-picker" hidden>
+        <summary aria-label="表示テーマを切り替え" title="表示テーマ">
+          <span class="theme-glyph" aria-hidden="true"></span>
+        </summary>
+        <div class="theme-options" role="group" aria-label="表示テーマ">
+          <button type="button" data-theme-choice="system" aria-pressed="true">端末の設定に合わせる</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">ライトモード</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">ダークモード</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="site-wrap access-main">
+    <section class="panel access-panel" aria-labelledby="access-title">
+      <div class="access-heading">
+        <h1 id="access-title">GPU予約管理にログイン</h1>
+      </div>
+
+      <div class="access-body">
+        <ol class="access-steps">
+          <li>
+            <h2>GPUサーバー に SSH 接続</h2>
+            <p class="access-step-note">普段お使いの Linux アカウントで接続してください。</p>
+          </li>
+          <li>
+            <h2>ワンタイムコードを発行</h2>
+            <p class="access-step-note">接続した GPUサーバー の端末で、次のコマンドを実行してください。</p>
+            <div class="access-command">
+              <div class="access-command-heading">
+                <button class="button button-quiet" type="button" id="access-copy">コマンドをコピー</button>
+              </div>
+              <pre><code id="access-command">gpu-reservation-login</code></pre>
+            </div>
+            <p id="access-copy-status" class="access-copy-status" role="status" hidden></p>
+          </li>
+          <li>
+            <h2>コードを貼り付けてログイン</h2>
+            <form class="access-form" id="access-form" action="/api/access/redeem" method="post">
+              <label class="field" for="access-code">
+                <span>ワンタイムコード</span>
+                <input id="access-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" aria-describedby="access-code-hint" required>
+              </label>
+              <p id="access-code-hint" class="access-code-hint">コードは発行から5分間有効です。期限が切れたら、手順2のコマンドを再実行してください。</p>
+              <p id="access-error" class="form-error" role="alert" hidden></p>
+              <button class="button button-primary access-submit" type="submit" id="access-submit">ログイン</button>
+            </form>
+          </li>
+        </ol>
+        <noscript><p class="form-error">ログインには JavaScript を有効にしてください。</p></noscript>
+      </div>
+
+      <div class="access-footer" data-admin-login>
+        <a href="/admin/sign-in?return_to=/" target="_top">管理者ログイン</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

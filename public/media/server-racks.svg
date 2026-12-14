@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <defs>
+    <linearGradient id="room" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#221e43"/>
+      <stop offset="1" stop-color="#101323"/>
+    </linearGradient>
+    <pattern id="slots" width="100" height="30" patternUnits="userSpaceOnUse">
+      <rect x="1" y="3" width="98" height="24" rx="4" fill="#292b46" stroke="#505372"/>
+      <path d="M16 15h36" stroke="#777995" stroke-linecap="round" stroke-width="2"/>
+      <circle cx="76" cy="15" r="2.4" fill="#bcb3ff"/>
+      <circle cx="85" cy="15" r="2.4" fill="#70d1b8"/>
+    </pattern>
+  </defs>
+  <path fill="url(#room)" d="M0 0h800v400H0z"/>
+  <g fill="none" stroke="#514c77" stroke-width="1.5">
+    <path d="M0 72h800M0 309h800M0 352h800M80 400l200-90m-40 90 100-90m380 90-200-90m40 90-100-90"/>
+    <path d="M98 0l225 74m379-74L477 74"/>
+  </g>
+  <path d="M256 38h288" stroke="#a89cf4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M304 70h192" stroke="#8177b8" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#1a1b2e" stroke="#626084" stroke-width="2">
+    <rect x="123" y="117" width="130" height="195" rx="8"/>
+    <rect x="265" y="98" width="130" height="214" rx="8"/>
+    <rect x="405" y="98" width="130" height="214" rx="8"/>
+    <rect x="547" y="117" width="130" height="195" rx="8"/>
+  </g>
+  <g fill="url(#slots)">
+    <path d="M137 124h102v180H137zM279 104h102v200H279zM419 104h102v200H419zM561 124h102v180H561z"/>
+  </g>
+</svg>

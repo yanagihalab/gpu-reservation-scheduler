@@ -1,0 +1,54 @@
+.access-main { width: min(700px, calc(100% - 48px)); padding-block: clamp(36px, 8vw, 100px) 48px; }
+.access-panel { box-shadow: 0 16px 48px var(--panel-shadow); }
+.access-heading {
+  padding: 25px 32px 27px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+}
+.access-heading h1 { font-size: clamp(1.65rem, 5vw, 2.45rem); line-height: 1.2; text-wrap: balance; }
+.access-body { display: grid; gap: 14px; padding: 24px 32px 28px; }
+.access-steps { display: grid; gap: 16px; margin: 0; padding-inline-start: 1.5rem; }
+.access-steps > li { min-width: 0; }
+.access-steps > li + li { padding-top: 16px; border-top: 1px solid var(--soft-line); }
+.access-steps > li::marker { color: var(--accent-text); font-weight: 750; }
+.access-steps h2 { font-size: 1rem; font-weight: 750; }
+.access-step-note { margin-top: 4px; color: var(--muted); }
+.access-command { min-width: 0; margin-top: 10px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); }
+.access-command-heading {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.access-command-heading .button { min-height: 38px; }
+.access-command pre { margin: 0; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.access-command code { color: var(--ink); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .875rem; line-height: 1.6; }
+.access-copy-status, .access-code-hint { color: var(--muted); font-size: .875rem; }
+.access-copy-status { margin-top: 6px; }
+.access-form { display: grid; gap: 7px; margin-top: 10px; }
+.access-form .field input { min-height: 46px; font-size: 1rem; }
+.access-form .field input[aria-invalid="true"] { border-color: var(--danger-line); }
+.access-submit { justify-self: start; min-width: 128px; min-height: 44px; margin-top: 8px; box-shadow: none; }
+.access-footer { padding: 4px 32px; border-top: 1px solid var(--line); background: var(--page); }
+.access-footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent-text);
+  font-size: .875rem;
+  font-weight: 650;
+  text-underline-offset: .15em;
+}
+
+@media (max-width: 540px) {
+  .access-main { width: calc(100% - 24px); padding-block: 28px 32px; }
+  .access-heading, .access-body, .access-footer { padding-inline: 16px; }
+  .access-body { padding-block: 18px 21px; }
+  .access-command-heading .button { min-height: 44px; }
+  .access-submit { justify-self: stretch; }
+}
